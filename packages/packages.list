@@ -1,0 +1,7 @@
+openssh-server
+sudo
+net-tools
+iproute2
+vim
+htop
+ca-certificates
