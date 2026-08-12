@@ -1,15 +1,21 @@
 #!/bin/bash
-set -e
-source config.sh
+set -euo pipefail
 
-sudo rm -rf $ROOTFS
-mkdir -p $ROOTFS
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+ROOT_DIR=$(cd -- "$SCRIPT_DIR/.." && pwd)
+source "$ROOT_DIR/config.sh"
+
+command -v debootstrap >/dev/null
+test -x "$QEMU_STATIC"
+
+sudo rm -rf -- "$ROOTFS"
+mkdir -p -- "$ROOTFS"
 
 sudo debootstrap \
-    --arch=$ARCH \
+    --arch="$ARCH" \
     --foreign \
-    $RELEASE \
-    $ROOTFS \
-    $MIRROR
+    "$RELEASE" \
+    "$ROOTFS" \
+    "$MIRROR"
 
-sudo cp /usr/bin/qemu-arm-static $ROOTFS/usr/bin/
+sudo install -D -m 0755 "$QEMU_STATIC" "$ROOTFS/usr/bin/qemu-arm-static"

@@ -1,3 +1,7 @@
 output/
 rootfs/
-
+artifact/
+cache/
+config.local.sh
+docs/
+refs/
