@@ -1,6 +1,7 @@
-output/
-rootfs/
-artifact/
-cache/
+debian/output/
+debian/rootfs/
+debian/artifact/
+debian/cache/
 docs/
 refs/
+build/
