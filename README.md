@@ -49,9 +49,16 @@ Build-time settings are read from the environment, including
 `BOARD_HOSTNAME`, `TIMEZONE`, `ADMIN_USER`, `ADMIN_PASSWORD`, `ROOT_PASSWORD`,
 and `SSH_AUTHORIZED_KEYS_FILE`.
 
-Tracked files do not contain passwords. For local development, copy
-`config.local.sh.example` to the ignored `config.local.sh` and set the
-temporary credentials there. Override them before any non-temporary use.
+The BSP image has these intentional public default login credentials:
+
+```text
+User: user
+Password: dczyewen
+Root password: root
+```
+
+These defaults are for bring-up and out-of-box access. Change them for any
+production deployment.
 
 The root filesystem includes the Debian `iiod` service, `libiio-utils`, and
 the AD9361 userspace library. The kernel IIO and AD9361 support comes from the

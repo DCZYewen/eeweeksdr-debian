@@ -1,4 +1,0 @@
-# Copy to config.local.sh for local development. This file is safe to commit.
-ADMIN_USER=user
-ADMIN_PASSWORD=change-me
-ROOT_PASSWORD=change-me
