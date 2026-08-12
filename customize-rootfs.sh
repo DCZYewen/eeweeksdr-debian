@@ -13,17 +13,40 @@ source config.sh
 echo "===== Apply overlay ====="
 sudo cp -a overlay/. "$ROOTFS/"
 
+# The custom kernel does not provide autofs4. Remove stale module requests
+# inherited from generic Debian base packages or older rootfs layers.
+if [ -f "$ROOTFS/etc/modules" ]; then
+    sudo sed -i '/^[[:space:]]*autofs4[[:space:]]*$/d' "$ROOTFS/etc/modules"
+fi
+for modules_file in "$ROOTFS/etc/modules-load.d/"*.conf; do
+    [ -e "$modules_file" ] || continue
+    sudo sed -i '/^[[:space:]]*autofs4[[:space:]]*$/d' "$modules_file"
+done
+
+# nftables userspace is present in Debian base, but the stable custom kernel
+# has no nftables netfilter support. Mask its boot service for this image.
+sudo install -d "$ROOTFS/etc/systemd/system"
+sudo ln -sfn /dev/null "$ROOTFS/etc/systemd/system/nftables.service"
+sudo rm -f "$ROOTFS/etc/systemd/system/sysinit.target.wants/nftables.service"
+
 sudo chroot "$ROOTFS" /usr/bin/env \
     BOARD_HOSTNAME="$BOARD_HOSTNAME" \
     TIMEZONE="$TIMEZONE" \
+    LOCALE="$LOCALE" \
     ADMIN_USER="$ADMIN_USER" \
     ADMIN_PASSWORD="$ADMIN_PASSWORD" \
     ROOT_PASSWORD="$ROOT_PASSWORD" \
+    LANG=C \
+    LANGUAGE=C \
+    LC_ALL=C \
     /bin/bash -s <<'CHROOT_SCRIPT'
 set -e
 
 printf '%s\n' "$BOARD_HOSTNAME" > /etc/hostname
 printf '127.0.0.1 localhost\n127.0.1.1 %s\n' "$BOARD_HOSTNAME" > /etc/hosts
+
+locale-gen "$LOCALE"
+update-locale LANG="$LOCALE"
 
 if [ -f "/usr/share/zoneinfo/$TIMEZONE" ]; then
     ln -sf "/usr/share/zoneinfo/$TIMEZONE" /etc/localtime

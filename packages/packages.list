@@ -14,8 +14,13 @@ dosfstools
 cloud-guest-utils
 ca-certificates
 curl
+iperf3
+tcpdump
+strace
 wget
 less
+screen
+lsof
 vim
 htop
 locales

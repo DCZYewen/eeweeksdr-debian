@@ -46,8 +46,8 @@ different log path.
 The cached base package is `cache/base-debian.tar.gz`.
 
 Build-time settings are read from the environment, including
-`BOARD_HOSTNAME`, `TIMEZONE`, `ADMIN_USER`, `ADMIN_PASSWORD`, `ROOT_PASSWORD`,
-and `SSH_AUTHORIZED_KEYS_FILE`.
+`BOARD_HOSTNAME`, `TIMEZONE`, `LOCALE`, `ADMIN_USER`, `ADMIN_PASSWORD`,
+`ROOT_PASSWORD`, and `SSH_AUTHORIZED_KEYS_FILE`.
 
 The BSP image has these intentional public default login credentials:
 

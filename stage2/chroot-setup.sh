@@ -63,9 +63,15 @@ sudo chmod 0755 "$ROOTFS/usr/sbin/policy-rc.d"
 
 sudo chroot "$ROOTFS" /usr/bin/env \
     DEBIAN_FRONTEND=noninteractive \
+    LANG=C \
+    LANGUAGE=C \
+    LC_ALL=C \
     apt-get update
 sudo chroot "$ROOTFS" /usr/bin/env \
     DEBIAN_FRONTEND=noninteractive \
+    LANG=C \
+    LANGUAGE=C \
+    LC_ALL=C \
     apt-get install -y "${packages[@]}"
 
 sudo chroot "$ROOTFS" apt-get clean
