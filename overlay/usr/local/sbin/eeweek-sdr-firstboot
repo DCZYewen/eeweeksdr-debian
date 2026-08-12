@@ -1,0 +1,61 @@
+#!/bin/bash
+set -euo pipefail
+
+MARKER=/var/lib/eeweek-sdr/firstboot-complete
+
+log() {
+    printf 'eeweek-sdr-firstboot: %s\n' "$*"
+}
+
+if [ -e "$MARKER" ]; then
+    exit 0
+fi
+
+mkdir -p "$(dirname "$MARKER")"
+
+ROOT_SOURCE=$(findmnt -n -o SOURCE --evaluate -M / 2>/dev/null || true)
+ROOT_DEVICE_NUMBER=$(findmnt -n -o MAJ:MIN -M / 2>/dev/null || true)
+
+if [ ! -b "$ROOT_SOURCE" ] && [ -n "$ROOT_DEVICE_NUMBER" ]; then
+    while read -r device device_number; do
+        if [ "$device_number" = "$ROOT_DEVICE_NUMBER" ]; then
+            ROOT_SOURCE="$device"
+            break
+        fi
+    done < <(lsblk -nrpo NAME,MAJ:MIN)
+fi
+
+ROOT_PARTITION=$(readlink -f "$ROOT_SOURCE" 2>/dev/null || true)
+ROOT_DISK_NAME=$(lsblk -no PKNAME "$ROOT_PARTITION" 2>/dev/null || true)
+ROOT_PARTITION_NAME=${ROOT_PARTITION##*/}
+ROOT_PARTITION_NUMBER=$(cat \
+    "/sys/class/block/$ROOT_PARTITION_NAME/partition" 2>/dev/null || true)
+
+log "root source=$ROOT_SOURCE device=$ROOT_DEVICE_NUMBER partition=$ROOT_PARTITION"
+
+if [ ! -b "$ROOT_PARTITION" ] || [ -z "$ROOT_DISK_NAME" ] || [ -z "$ROOT_PARTITION_NUMBER" ]; then
+    log "unable to identify the root partition"
+    exit 1
+fi
+
+log "growing /dev/$ROOT_DISK_NAME partition $ROOT_PARTITION_NUMBER"
+grow_status=0
+growpart "/dev/$ROOT_DISK_NAME" "$ROOT_PARTITION_NUMBER" || grow_status=$?
+if [ "$grow_status" -gt 1 ]; then
+    log "growpart failed with status $grow_status"
+    exit "$grow_status"
+fi
+
+log "resizing $ROOT_PARTITION"
+resize2fs "$ROOT_PARTITION"
+
+log "generating SSH host keys"
+ssh-keygen -A
+
+if [ ! -s /etc/machine-id ]; then
+    log "initializing machine ID"
+    systemd-machine-id-setup
+fi
+
+touch "$MARKER"
+log "first boot initialization complete"

@@ -1,0 +1,13 @@
+[Unit]
+Description=Initialize persistent eeweek-sdr root filesystem
+After=local-fs.target systemd-udev-settle.service
+Before=multi-user.target ssh.service
+ConditionPathExists=!/var/lib/eeweek-sdr/firstboot-complete
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/eeweek-sdr-firstboot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
